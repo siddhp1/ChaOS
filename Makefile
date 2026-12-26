@@ -7,6 +7,7 @@ PLATFORM ?= qemu_virt
 LDFLAGS = -T arch/arm64/platform/$(PLATFORM)/kernel_linker.ld
 
 CFLAGS = $(COMMON_CFLAGS)
+CFLAGS += -mgeneral-regs-only
 
 CFLAGS += -Iinclude
 CFLAGS += -Iarch/arm64/include
