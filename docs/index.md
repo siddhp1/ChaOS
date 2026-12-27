@@ -17,6 +17,7 @@ AArch64 (ARMv8) OS kernel for QEMU's `virt` machine and Raspberry Pi.
 - [Processes and scheduling](@ref processes_scheduling)
 - [System calls](@ref system_calls)
 - [Userspace](@ref userspace)
+- [Device files](@ref device_files)
 
 <!-- ## Source API reference
 
