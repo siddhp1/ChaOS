@@ -8,7 +8,7 @@ Checks: >
   readability-*,
   -bugprone-easily-swappable-parameters,
   -bugprone-reserved-identifier,
-  -bugprone-unsafe-functions
+  -bugprone-unsafe-functions,
   -clang-analyzer-cplusplus*,
   -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
   -readability-identifier-length,
