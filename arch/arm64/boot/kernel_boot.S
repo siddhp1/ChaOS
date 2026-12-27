@@ -63,9 +63,9 @@ el2_start:
 el1_start:
     msr daifset, #2 // Mask I
 
-    // Disable FP/NEON
     mrs x0, CPACR_EL1
-    bic x0, x0, #(3<<20)
+    orr x0, x0, #(3 << 20) // Enable FP/NEON
+    bic x0, x0, #(3 << 16) // Disable SVE
     msr CPACR_EL1, x0
     isb
 

@@ -11,7 +11,7 @@ READELF := $(CROSS_COMPILE)readelf
 
 DEBUG ?= true
 
-COMMON_CFLAGS := -std=c23 -ffreestanding -nostdlib -nostartfiles -Wall -Wextra -MMD -MP -mgeneral-regs-only
+COMMON_CFLAGS := -std=c23 -ffreestanding -nostdlib -nostartfiles -Wall -Wextra -MMD -MP
 
 ifeq ($(DEBUG),true)
 COMMON_CFLAGS += -g -O0 -fno-omit-frame-pointer
