@@ -1,6 +1,7 @@
 #include <stdint.h>
 
 #include "drivers/uart.h"
+#include "fs/device.h"
 #include "fs/vfs.h"
 #include "kernel/cpu.h"
 #include "kernel/initramfs.h"
@@ -68,6 +69,7 @@ void kernel_entry(void) {
   printk("Memory initialized\n");
 
   if (vfs_init() < 0) panic("Failed to initialize VFS");
+  if (devices_init() < 0) panic("Failed to initialize devices");
   printk("VFS initialized\n");
 
   printk("Testing L3 page allocation...\n");

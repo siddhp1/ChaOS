@@ -27,6 +27,7 @@ SRC = \
 	arch/arm64/platform/$(PLATFORM)/drivers/timer.c \
 	arch/arm64/platform/$(PLATFORM)/drivers/uart.c \
 	fs/console.c \
+	fs/device.c \
 	fs/file.c \
 	fs/rootfs.c \
 	fs/vfs.c \

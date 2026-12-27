@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #define VFS_NAME_MAX 255
+#define VFS_PATH_MAX 512
 
 // Forward declaration
 struct file;
@@ -13,10 +14,7 @@ struct file_ops;
 struct fs_type;
 struct inode;
 
-enum inode_type {
-  INODE_REG,
-  INODE_DIR,
-};
+enum inode_type { INODE_REG, INODE_DIR, INODE_CHR };
 
 struct inode_ops {
   int (*lookup)(struct inode* dir, const char* name, struct dentry** out);
@@ -81,6 +79,16 @@ void mount_unref(struct mount* mount);
 
 int vfs_init(void);
 int vfs_lookup_path(const char* pathname, struct path* out);
+/**
+ * @brief Opens a file or device by pathname.
+ * @param[in] pathname Absolute, null-terminated pathname.
+ * @param[in] flags Must be zero.
+ * @param[out] out Required pointer. Receives an owned file or NULL on failure.
+ * @return 0 on success or a negative error. Directories are unsupported.
+ * @see file_unref()
+ * @see @ref device_files
+ */
+long vfs_open(const char* pathname, uint32_t flags, struct file** out);
 long vfs_read(struct file* file, void* buf, size_t count);
 long vfs_write(struct file* file, const void* buf, size_t count);
 void path_ref(struct path* path);

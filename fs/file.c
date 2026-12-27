@@ -1,5 +1,8 @@
 #include "fs/file.h"
 
+#include <stdint.h>
+
+#include "fs/vfs.h"
 #include "kernel/task.h"
 #include "mm/heap.h"
 
@@ -35,6 +38,8 @@ void file_unref(struct file* file) {
   if (file->ops && file->ops->release) {
     file->ops->release(file);
   }
+
+  path_unref(&file->path);
 
   // Free memory once refcount = 0
   kfree(file);

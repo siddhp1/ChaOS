@@ -1,7 +1,10 @@
+#include "fs/rootfs.h"
+
+#include <stdbool.h>
 #include <stddef.h>
 
+#include "fs/device.h"
 #include "fs/file.h"
-#include "fs/rootfs.h"
 #include "fs/vfs.h"
 #include "kernel/errno.h"
 #include "kernel/string.h"
@@ -35,6 +38,7 @@ struct rootfs_node {
 
   struct rootfs_node* children;
   size_t child_count;
+  bool is_device_dir;
 };
 
 static struct rootfs_node root_children[] = {
@@ -48,6 +52,7 @@ static struct rootfs_node root_children[] = {
     },
     {
         .name = "dev",
+        .is_device_dir = true,
         .type = INODE_DIR,
         .data = NULL,
         .size = 0,
@@ -84,7 +89,8 @@ static struct inode* rootfs_make_inode(struct rootfs_node* node) {
   inode->data = node;
 
   if (node->type == INODE_DIR) {
-    inode->i_ops = &rootfs_dir_inode_ops;
+    inode->i_ops =
+        node->is_device_dir ? &device_dir_ops : &rootfs_dir_inode_ops;
     inode->f_ops = NULL;
   } else if (node->type == INODE_REG) {
     inode->i_ops = NULL;

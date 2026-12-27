@@ -1,5 +1,8 @@
 #include "fs/vfs.h"
 
+#include <stddef.h>
+#include <stdint.h>
+
 #include "fs/file.h"
 #include "fs/rootfs.h"
 #include "kernel/errno.h"
@@ -46,17 +49,17 @@ void dentry_ref(struct dentry* dentry) {
 }
 
 void dentry_unref(struct dentry* dentry) {
-  if (!dentry) return;
+  while (dentry) {
+    dentry->refcount--;
+    if (dentry->refcount != 0) return;
 
-  dentry->refcount--;
-  if (dentry->refcount != 0) return;
+    struct dentry* parent = dentry->parent;
+    if (parent == dentry) parent = NULL;
 
-  struct dentry* parent = dentry->parent;
-
-  inode_unref(dentry->inode);
-  kfree(dentry);
-
-  if (parent && parent != dentry) dentry_unref(parent);
+    inode_unref(dentry->inode);
+    kfree(dentry);
+    dentry = parent;
+  }
 }
 
 void dentry_set_parent(struct dentry* dentry, struct dentry* parent) {
@@ -170,7 +173,14 @@ int vfs_lookup_path(const char* pathname, struct path* out) {
 
   while (*cursor != '\0') {
     while (*cursor == '/') ++cursor;
-    if (*cursor == '\0') break;
+    if (*cursor == '\0') {
+      struct inode* inode = current.dentry->inode;
+      if (!inode || inode->type != INODE_DIR) {
+        path_unref(&current);
+        return -ENOTDIR;
+      }
+      break;
+    }
 
     const char* component_start = cursor;
     while (*cursor != '\0' && *cursor != '/') ++cursor;
@@ -232,6 +242,38 @@ int vfs_lookup_path(const char* pathname, struct path* out) {
   *out = current;
   return 0;
 }
+long vfs_open(const char* pathname, uint32_t flags, struct file** out) {
+  if (!out) {
+    return -EINVAL;
+  }
+  *out = NULL;
+  if (flags != 0) {
+    return -EINVAL;
+  }
+
+  struct path path = {0};
+  long err = vfs_lookup_path(pathname, &path);
+  if (err < 0) {
+    return err;
+  }
+
+  struct inode* inode = path.dentry->inode;
+  if (!inode || inode->type == INODE_DIR || !inode->f_ops) {
+    err = inode && inode->type == INODE_DIR ? -EISDIR : -EIO;
+    path_unref(&path);
+    return err;
+  }
+
+  struct file* file = file_alloc(inode->f_ops, flags, inode->data);
+  if (!file) {
+    path_unref(&path);
+    return -ENOMEM;
+  }
+  file->path = path;
+  *out = file;
+  return 0;
+}
+
 long vfs_read(struct file* file, void* buf, size_t count) {
   if (!file) return -EBADF;
   if (file->path.dentry && file->path.dentry->inode &&

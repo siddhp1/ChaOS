@@ -1,23 +1,12 @@
 #include "fs/console.h"
 
+#include <limits.h>
 #include <stddef.h>
 
 #include "drivers/uart.h"
 #include "fs/file.h"
-
-static const struct file_ops console_ops = {
-    .read = console_read, .write = console_write, .release = NULL};
-
-static struct file console_file = {.refcount = 1,
-                                   .flags = 0,
-                                   .position = 0,
-                                   .ops = &console_ops,
-                                   .data = NULL};
-
-// TODO: Consider removing
-struct file* console_file_open(int flags) {
-  return file_alloc(&console_ops, flags, &console_file);
-}
+#include "fs/vfs.h"
+#include "kernel/errno.h"
 
 long console_read(struct file* file, void* buf, size_t len) {
   (void)file;
@@ -61,7 +50,9 @@ long console_write(struct file* file, const void* buf, size_t len) {
   if (!buf) return -1;
   if (len == 0) return 0;
 
-  return uart_write((const char*)buf, len);
+  if (len > LONG_MAX) return -EINVAL;
+
+  return uart_write((const char*)buf, (long)len);
 }
 
 int process_stdio_init(struct task* task) {
@@ -69,38 +60,18 @@ int process_stdio_init(struct task* task) {
     return -1;
   }
 
-  struct file* file;
+  for (int fd = 0; fd < 3; ++fd) {
+    struct file* file = NULL;
 
-  file = file_alloc(&console_ops, 0, &console_file);
-  if (!file) {
-    goto fail;
+    if (vfs_open("/dev/console", 0, &file) < 0) {
+      goto fail;
+    }
+
+    if (fd_install_at(task, file, fd) < 0) {
+      file_unref(file);
+      goto fail;
+    }
   }
-
-  if (fd_install_at(task, file, 0) < 0) {
-    file_unref(file);
-    goto fail;
-  }
-
-  file = file_alloc(&console_ops, 0, &console_file);
-  if (!file) {
-    goto fail;
-  }
-
-  if (fd_install_at(task, file, 1) < 0) {
-    file_unref(file);
-    goto fail;
-  }
-
-  file = file_alloc(&console_ops, 0, &console_file);
-  if (!file) {
-    goto fail;
-  }
-
-  if (fd_install_at(task, file, 2) < 0) {
-    file_unref(file);
-    goto fail;
-  }
-
   return 0;
 
 fail:
