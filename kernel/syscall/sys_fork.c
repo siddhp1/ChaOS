@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "kernel/fp_context.h"
 #include "kernel/irq_frame.h"
 #include "kernel/pid.h"
 #include "kernel/printk.h"
@@ -65,6 +66,13 @@ long sys_fork(long a0, long a1, long a2, long a3, long a4, long a5) {
 
   struct irq_frame* child_frame = (struct irq_frame*)child_frame_addr;
   memcpy(child_frame, parent_frame, IRQ_FRAME_SIZE);
+
+  // Save the current fp context to the child (parent's fp struct may be stale).
+  // The parent's fp context will be saved at context switch.
+  if (parent->fp_used) {
+    fp_save(&child->fp);
+    child->fp_used = true;
+  }
 
   // Child returns 0 from fork
   child_frame->x[0] = 0;
