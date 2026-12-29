@@ -64,8 +64,9 @@ el1_start:
     msr daifset, #2 // Mask I
 
     mrs x0, CPACR_EL1
-    orr x0, x0, #(3 << 20) // Enable FP/NEON
-    bic x0, x0, #(3 << 16) // Disable SVE
+    bic x0, x0, #(3 << 20) // Clear FPEN
+    orr x0, x0, #(1 << 20) // FPEN = 01: EL1 enabled, EL0 trapped
+    bic x0, x0, #(3 << 16) // ZEN = 00: Trap SVE
     msr CPACR_EL1, x0
     isb
 

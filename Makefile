@@ -20,6 +20,7 @@ SRC = \
 	arch/arm64/kernel/enter_user_mode.S \
 	arch/arm64/kernel/exception.c \
 	arch/arm64/kernel/irq.c \
+	arch/arm64/kernel/fp_context.S \
 	arch/arm64/kernel/vectors.S \
 	arch/arm64/mm/fault.c \
 	arch/arm64/mm/mmu.c \

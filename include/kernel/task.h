@@ -20,6 +20,12 @@ enum task_state {
   TASK_SLEEPING,
 };
 
+struct fp_context {
+  uint8_t q[32][16];
+  uint64_t fpsr;
+  uint64_t fpcr;
+};
+
 struct task {
   enum task_state state;
   int32_t pid;
@@ -35,6 +41,10 @@ struct task {
 
   enum task_mode mode;
   uintptr_t ttbr0;
+
+  bool fp_used;
+  // TODO: Either align the FP context to 16 bytes or allocate it dynamically.
+  struct fp_context fp;
 
   int32_t exit_status;
 

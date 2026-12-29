@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+#include "kernel/fp_context.h"
 #include "kernel/initramfs.h"
 #include "kernel/irq_frame.h"
 #include "kernel/panic.h"
@@ -32,6 +33,18 @@ static void kill_user_task(const char* reason, uint64_t pc, uint64_t far,
          pc, far, access_type, reason);
 
   task_exit(current_task, 1);
+}
+
+// TODO: Move to a more appropriate location.
+void fp_trap_handler(trapframe* frame) {
+  if (!current_task || !from_el0(frame->spsr_el1) || current_task->fp_used) {
+    panic("Unexpected FP/NEON trap");
+  }
+
+  // Replace the previous task's live registers before retrying the instruction.
+  fp_restore(&current_task->fp);
+  current_task->fp_used = true;
+  fp_enable_user();
 }
 
 void data_abort_handler(void) {
