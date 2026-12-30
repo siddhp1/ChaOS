@@ -52,15 +52,32 @@ interrupt write is required.
 
 ## Timer
 
-The platform timer supplies the 10 Hz tick used for preemption, sleeping, and
-deferred zombie cleanup. The driver reads `CNTFRQ_EL0`, calculates a nonzero
-interval, programs the countdown, enables the timer, and registers its handler.
-QEMU uses `CNTV_TVAL_EL0`/`CNTV_CTL_EL0`; Raspberry Pi uses
-`CNTP_TVAL_EL0`/`CNTP_CTL_EL0`.
+The platform timer provides a tick every 100 ms (10 Hz). The scheduler uses
+these ticks to manage task time slices, wake sleeping tasks, and clean up exited
+tasks.
 
-Each interrupt re-arms the timer, increments `system_tick`, and calls
-`scheduler_tick`, which accounts for the current time slice, wakes sleepers, and
-periodically checks for reapable zombies.
+During initialization, the driver reads the counter frequency from
+`CNTFRQ_EL0` and calculates how many counter counts make up one tick. It then
+registers the interrupt handler, sets the first deadline, and enables the timer.
+
+Each platform uses three registers: one to read the current counter, one to set
+the deadline, and one to enable the timer.
+
+| Platform | Current counter | Deadline | Control |
+| --- | --- | --- | --- |
+| QEMU | `CNTVCT_EL0` | `CNTV_CVAL_EL0` | `CNTV_CTL_EL0` |
+| Raspberry Pi | `CNTPCT_EL0` | `CNTP_CVAL_EL0` | `CNTP_CTL_EL0` |
+
+The deadline is the counter value at which the timer interrupt becomes pending. Each new deadline is calculated from the previous deadline.
+
+If several tick deadlines have passed, the handler counts them and sets the next
+deadline after the counter value it just read. For example, if the deadline was
+100 ms and the handler runs at 350 ms, three ticks have passed and the next
+deadline is 400 ms.
+
+For each elapsed tick, the handler increments `system_tick` and calls
+`scheduler_tick`. This updates the task's time slice, checks for sleeping tasks
+that should wake, and runs periodic cleanup.
 
 <!-- DOC-GAP(rationale): Explain the choice of 10 Hz and of the virtual timer on
      QEMU versus the non-secure physical timer on Raspberry Pi, including the
