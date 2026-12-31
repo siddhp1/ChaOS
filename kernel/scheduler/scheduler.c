@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "kernel/fp_context.h"
 #include "kernel/irq.h"
 #include "kernel/kthread.h"
 #include "kernel/scheduler/reaper.h"
@@ -131,6 +132,44 @@ void yield(void) {
   irq_enable();
 }
 
+void fp_enable_user(void) {
+  uint64_t tmp;
+  __asm__ volatile(
+      "mrs %0, cpacr_el1\n\t"
+      "orr %0, %0, #(1 << 21)\n\t" // Enable FP/NEON
+      "msr cpacr_el1, %0\n\t"
+      "isb\n\t"
+      : "=r"(tmp)
+      :
+      : "memory"
+  );
+}
+
+void fp_disable_user(void) {
+  uint64_t tmp;
+  __asm__ volatile(
+      "mrs %0, cpacr_el1\n\t"
+      "bic %0, %0, #(1 << 21)\n\t" // Disable FP/NEON
+      "msr cpacr_el1, %0\n\t"
+      "isb\n\t"
+      : "=r"(tmp)
+      :
+      : "memory"
+  );
+}
+
+static void fp_switch(struct task* prev, struct task* next) {
+  if (prev && prev->fp_used)
+    fp_save(&prev->fp);
+
+  if (next->fp_used) {
+    fp_restore(&next->fp);
+    fp_enable_user();
+  } else {
+    fp_disable_user();
+  }
+}
+
 uint64_t schedule(uint64_t irq_sp) {
   if (current_task) {
     current_task->irq_sp = irq_sp;
@@ -150,6 +189,7 @@ uint64_t schedule(uint64_t irq_sp) {
   if (next->mode == TASK_MODE_USER) {
     set_ttbr0(next->ttbr0);
   }
+  fp_switch(prev, next);
 
   return next->irq_sp;
 }

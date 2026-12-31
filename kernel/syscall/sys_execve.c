@@ -1,8 +1,10 @@
 #include <stdint.h>
 
 #include "kernel/initramfs.h"
+#include "kernel/fp_context.h"
 #include "kernel/irq_frame.h"
 #include "kernel/scheduler/scheduler.h"
+#include "kernel/string.h"
 #include "kernel/task.h"
 #include "kernel/user_access.h"
 #include "kernel/user_thread.h"
@@ -55,6 +57,10 @@ long sys_execve(long pathname, long a1, long a2, long a3, long a4, long a5) {
 
   trapframe* frame = (trapframe*)current_task->irq_sp;
   if (!frame) return -1;
+
+  fp_disable_user();
+  current_task->fp_used = false;
+  memset(&current_task->fp, 0, sizeof(current_task->fp));
 
   frame->elr_el1 = USER_VIRT_ENTRY;
   frame->sp_el0 = USER_STACK_TOP;

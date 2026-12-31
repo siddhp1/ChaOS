@@ -93,28 +93,6 @@ irq_el1h:
     mrs x0, SP_EL0
     str x0, [sp, #IRQ_OFF_USER_SP]
 
-    stp q0,  q1,  [sp, #IRQ_OFF_Q0_Q1]
-    stp q2,  q3,  [sp, #IRQ_OFF_Q2_Q3]
-    stp q4,  q5,  [sp, #IRQ_OFF_Q4_Q5]
-    stp q6,  q7,  [sp, #IRQ_OFF_Q6_Q7]
-    stp q8,  q9,  [sp, #IRQ_OFF_Q8_Q9]
-    stp q10, q11, [sp, #IRQ_OFF_Q10_Q11]
-    stp q12, q13, [sp, #IRQ_OFF_Q12_Q13]
-    stp q14, q15, [sp, #IRQ_OFF_Q14_Q15]
-    stp q16, q17, [sp, #IRQ_OFF_Q16_Q17]
-    stp q18, q19, [sp, #IRQ_OFF_Q18_Q19]
-    stp q20, q21, [sp, #IRQ_OFF_Q20_Q21]
-    stp q22, q23, [sp, #IRQ_OFF_Q22_Q23]
-    stp q24, q25, [sp, #IRQ_OFF_Q24_Q25]
-    stp q26, q27, [sp, #IRQ_OFF_Q26_Q27]
-    stp q28, q29, [sp, #IRQ_OFF_Q28_Q29]
-    stp q30, q31, [sp, #IRQ_OFF_Q30_Q31]
-
-    mrs x0, FPSR
-    str x0, [sp, #IRQ_OFF_FPSR]
-    mrs x0, FPCR
-    str x0, [sp, #IRQ_OFF_FPCR]
-
     bl irq_handler
     b interrupt_return
 
@@ -161,30 +139,11 @@ sync_el0:
     mrs x0, SP_EL0
     str x0, [sp, #IRQ_OFF_USER_SP]
 
-    stp q0,  q1,  [sp, #IRQ_OFF_Q0_Q1]
-    stp q2,  q3,  [sp, #IRQ_OFF_Q2_Q3]
-    stp q4,  q5,  [sp, #IRQ_OFF_Q4_Q5]
-    stp q6,  q7,  [sp, #IRQ_OFF_Q6_Q7]
-    stp q8,  q9,  [sp, #IRQ_OFF_Q8_Q9]
-    stp q10, q11, [sp, #IRQ_OFF_Q10_Q11]
-    stp q12, q13, [sp, #IRQ_OFF_Q12_Q13]
-    stp q14, q15, [sp, #IRQ_OFF_Q14_Q15]
-    stp q16, q17, [sp, #IRQ_OFF_Q16_Q17]
-    stp q18, q19, [sp, #IRQ_OFF_Q18_Q19]
-    stp q20, q21, [sp, #IRQ_OFF_Q20_Q21]
-    stp q22, q23, [sp, #IRQ_OFF_Q22_Q23]
-    stp q24, q25, [sp, #IRQ_OFF_Q24_Q25]
-    stp q26, q27, [sp, #IRQ_OFF_Q26_Q27]
-    stp q28, q29, [sp, #IRQ_OFF_Q28_Q29]
-    stp q30, q31, [sp, #IRQ_OFF_Q30_Q31]
-
-    mrs x0, FPSR
-    str x0, [sp, #IRQ_OFF_FPSR]
-    mrs x0, FPCR
-    str x0, [sp, #IRQ_OFF_FPCR]
-
     mrs x0, ESR_EL1
-    lsr x0, x0, #26
+    ubfx x0, x0, #26, #6
+
+    cmp x0, #0x07
+    b.eq fp_trap_el0
 
     cmp x0, #0x15
     b.eq handle_svc
@@ -197,6 +156,11 @@ sync_el0:
 
     bl panic_sync
     b .
+
+fp_trap_el0:
+    mov x0, sp
+    bl fp_trap_handler
+    b interrupt_return
 
 handle_svc:
     mov x0, sp
@@ -226,28 +190,6 @@ interrupt_return:
     mov x0, sp
     bl schedule
     mov sp, x0
-
-    ldr x0, [sp, #IRQ_OFF_FPCR]
-    msr FPCR, x0
-    ldr x0, [sp, #IRQ_OFF_FPSR]
-    msr FPSR, x0
-
-    ldp q30, q31, [sp, #IRQ_OFF_Q30_Q31]
-    ldp q28, q29, [sp, #IRQ_OFF_Q28_Q29]
-    ldp q26, q27, [sp, #IRQ_OFF_Q26_Q27]
-    ldp q24, q25, [sp, #IRQ_OFF_Q24_Q25]
-    ldp q22, q23, [sp, #IRQ_OFF_Q22_Q23]
-    ldp q20, q21, [sp, #IRQ_OFF_Q20_Q21]
-    ldp q18, q19, [sp, #IRQ_OFF_Q18_Q19]
-    ldp q16, q17, [sp, #IRQ_OFF_Q16_Q17]
-    ldp q14, q15, [sp, #IRQ_OFF_Q14_Q15]
-    ldp q12, q13, [sp, #IRQ_OFF_Q12_Q13]
-    ldp q10, q11, [sp, #IRQ_OFF_Q10_Q11]
-    ldp q8,  q9,  [sp, #IRQ_OFF_Q8_Q9]
-    ldp q6,  q7,  [sp, #IRQ_OFF_Q6_Q7]
-    ldp q4,  q5,  [sp, #IRQ_OFF_Q4_Q5]
-    ldp q2,  q3,  [sp, #IRQ_OFF_Q2_Q3]
-    ldp q0,  q1,  [sp, #IRQ_OFF_Q0_Q1]
 
     ldr x0, [sp, #IRQ_OFF_USER_SP]
     msr SP_EL0, x0
