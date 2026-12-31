@@ -83,12 +83,6 @@ void destroy_task(struct task* task) {
     task->stack = 0;
   }
 
-  uint64_t flags = irq_save();
-  if (task == fp_owner) {
-    fp_owner = NULL;
-  }
-  irq_restore(flags);
-
   kfree(task);
 }
 
@@ -100,6 +94,10 @@ void task_exit(struct task* task, int32_t exit_status) {
   task->exit_status = exit_status;
 
   irq_disable();
+
+  if (task == fp_owner) {
+    fp_owner = NULL;
+  }
 
   struct task* child = task->first_child;
   while (child) {
