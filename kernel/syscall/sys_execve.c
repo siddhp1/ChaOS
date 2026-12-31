@@ -59,7 +59,10 @@ long sys_execve(long pathname, long a1, long a2, long a3, long a4, long a5) {
   if (!frame) return -1;
 
   fp_disable_user();
-  current_task->fp_used = false;
+  // Relinquish ownership of the register file.
+  if (current_task == fp_owner) {
+    fp_owner = NULL;
+  }
   memset(&current_task->fp, 0, sizeof(current_task->fp));
 
   frame->elr_el1 = USER_VIRT_ENTRY;

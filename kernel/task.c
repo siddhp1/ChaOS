@@ -95,6 +95,10 @@ void task_exit(struct task* task, int32_t exit_status) {
 
   irq_disable();
 
+  if (task == fp_owner) {
+    fp_owner = NULL;
+  }
+
   struct task* child = task->first_child;
   while (child) {
     struct task* next = child->sibling_next;
