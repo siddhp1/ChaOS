@@ -83,6 +83,12 @@ void destroy_task(struct task* task) {
     task->stack = 0;
   }
 
+  uint64_t flags = irq_save();
+  if (task == fp_owner) {
+    fp_owner = NULL;
+  }
+  irq_restore(flags);
+
   kfree(task);
 }
 

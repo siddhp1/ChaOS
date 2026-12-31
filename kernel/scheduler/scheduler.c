@@ -132,6 +132,8 @@ void yield(void) {
   irq_enable();
 }
 
+struct task* fp_owner = NULL;
+
 void fp_enable_user(void) {
   uint64_t tmp;
   __asm__ volatile(
@@ -158,12 +160,8 @@ void fp_disable_user(void) {
   );
 }
 
-static void fp_switch(struct task* prev, struct task* next) {
-  if (prev && prev->fp_used)
-    fp_save(&prev->fp);
-
-  if (next->fp_used) {
-    fp_restore(&next->fp);
+static void fp_switch(struct task* next) {
+  if (next == fp_owner) {
     fp_enable_user();
   } else {
     fp_disable_user();
@@ -189,7 +187,7 @@ uint64_t schedule(uint64_t irq_sp) {
   if (next->mode == TASK_MODE_USER) {
     set_ttbr0(next->ttbr0);
   }
-  fp_switch(prev, next);
+  fp_switch(next);
 
   return next->irq_sp;
 }

@@ -68,10 +68,12 @@ long sys_fork(long a0, long a1, long a2, long a3, long a4, long a5) {
   memcpy(child_frame, parent_frame, IRQ_FRAME_SIZE);
 
   // Save the current fp context to the child (parent's fp struct may be stale).
-  // The parent's fp context will be saved at context switch.
-  if (parent->fp_used) {
+  // The parent's fp context will be saved at register file ownership change.
+  if (parent == fp_owner) {
     fp_save(&child->fp);
-    child->fp_used = true;
+  } else {
+    // If the parent is not the owner, copy state in the context struct.
+    child->fp = parent->fp;
   }
 
   // Child returns 0 from fork

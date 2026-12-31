@@ -37,13 +37,18 @@ static void kill_user_task(const char* reason, uint64_t pc, uint64_t far,
 
 // TODO: Move to a more appropriate location.
 void fp_trap_handler(trapframe* frame) {
-  if (!current_task || !from_el0(frame->spsr_el1) || current_task->fp_used) {
+  if (!current_task || !from_el0(frame->spsr_el1) || current_task == fp_owner) {
     panic("Unexpected FP/NEON trap");
   }
 
-  // Replace the previous task's live registers before retrying the instruction.
+  // If there is an owner, save the current register file state to its context.
+  if (fp_owner) {
+    fp_save(&fp_owner->fp);
+  }
+
   fp_restore(&current_task->fp);
-  current_task->fp_used = true;
+
+  fp_owner = current_task;
   fp_enable_user();
 }
 

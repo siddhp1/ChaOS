@@ -42,7 +42,6 @@ struct task {
   enum task_mode mode;
   uintptr_t ttbr0;
 
-  bool fp_used;
   // TODO: Either align the FP context to 16 bytes or allocate it dynamically.
   struct fp_context fp;
 

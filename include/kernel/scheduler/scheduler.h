@@ -9,6 +9,8 @@ extern struct task* ready_queue;
 extern struct task* current_task;
 extern volatile uint64_t system_tick;
 
+extern struct task* fp_owner;
+
 void yield(void);
 void scheduler_init(void);
 void scheduler_tick(void);
