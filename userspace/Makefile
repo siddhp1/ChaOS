@@ -2,10 +2,9 @@
 include ../config.mk
 
 # Flags
-CFLAGS = $(COMMON_CFLAGS)
-CFLAGS += -idirafter $(LLVM_LIBC_ROOT)/userspace/include
+COMMON_FLAGS += -idirafter $(LLVM_LIBC_ROOT)/userspace/include
 
-CFLAGS += -I.
+COMMON_FLAGS += -I.
 
 LDFLAGS = -T user_linker.ld
 LLVM_LIBC ?= $(LLVM_LIBC_ROOT)/userspace/lib/libc.a
@@ -28,12 +27,11 @@ SRC = \
 	user_boot.S \
 	$(LIBC_SRC)
 
-OBJ = $(SRC:.c=.o)
-OBJ := $(OBJ:.S=.o)
+OBJ := $(addsuffix .o,$(basename $(SRC)))
 DEPS = $(OBJ:.o=.d)
 -include $(DEPS)
 
-LIBC_OBJ  = $(patsubst %.c,%.o,$(LIBC_SRC))
+LIBC_OBJ  = $(addsuffix .o,$(basename $(LIBC_SRC)))
 ENTRY_OBJ = user_boot.o
 
 PROGRAMS = init hello sh
@@ -54,12 +52,6 @@ $(OBJ): ../config.mk
 
 %.elf: %.o $(ENTRY_OBJ) $(LIBC_OBJ) $(LLVM_LIBC)
 	$(LD) $(LDFLAGS) -o $@ $(ENTRY_OBJ) $< $(LIBC_OBJ) $(LLVM_LIBC)
-
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-%.o: %.S
-	$(CC) $(CFLAGS) -c $< -o $@
 
 # Clean
 clean:

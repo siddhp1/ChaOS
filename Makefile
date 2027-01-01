@@ -7,13 +7,12 @@ PLATFORM ?= qemu_virt
 LDFLAGS = -T arch/arm64/platform/$(PLATFORM)/kernel_linker.ld
 KERNEL_LLVM_LIBC ?= $(LLVM_LIBC_ROOT)/kernel/lib/libc.a
 
-CFLAGS = $(COMMON_CFLAGS)
-CFLAGS += -mgeneral-regs-only
-CFLAGS += -idirafter $(LLVM_LIBC_ROOT)/kernel/include
+COMMON_FLAGS += -mgeneral-regs-only
+COMMON_FLAGS += -idirafter $(LLVM_LIBC_ROOT)/kernel/include
 
-CFLAGS += -Iinclude
-CFLAGS += -Iarch/arm64/include
-CFLAGS += -Iarch/arm64/platform/$(PLATFORM)/include
+COMMON_FLAGS += -Iinclude
+COMMON_FLAGS += -Iarch/arm64/include
+COMMON_FLAGS += -Iarch/arm64/platform/$(PLATFORM)/include
 
 # Sources & derived
 SRC = \
@@ -59,8 +58,7 @@ SRC = \
 	mm/slab.c \
 	mm/user_pgtable.c
 
-OBJ = $(SRC:.c=.o)
-OBJ := $(OBJ:.S=.o)
+OBJ := $(addsuffix .o,$(basename $(SRC)))
 DEPS = $(OBJ:.o=.d)
 -include $(DEPS)
 
@@ -113,11 +111,6 @@ $(OBJ): config.mk
 
 kernel.elf: $(OBJ) $(INITRAMFS_OBJ) $(KERNEL_LLVM_LIBC)
 	$(LD) $(LDFLAGS) -o $@ $^
-
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
-%.o: %.S
-	$(CC) $(CFLAGS) -c $< -o $@
 
 # Packaging
 kernel8.img: kernel.elf
