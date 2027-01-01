@@ -1,0 +1,14 @@
+include("${LIBC_SOURCE_DIR}/config/baremetal/aarch64/entrypoints.txt")
+
+# Exclude entry points with FP return types from the archive built
+# with -mgeneral-regs-only.
+list(REMOVE_ITEM TARGET_LIBC_ENTRYPOINTS
+    libc.src.stdlib.atof
+    libc.src.stdlib.strtod
+    libc.src.stdlib.strtod_l
+    libc.src.stdlib.strtof
+    libc.src.stdlib.strtof_l
+    libc.src.stdlib.strtold
+    libc.src.stdlib.strtold_l
+    libc.src.time.difftime
+)

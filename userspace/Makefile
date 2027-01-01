@@ -7,6 +7,7 @@ CFLAGS = $(COMMON_CFLAGS)
 CFLAGS += -I.
 
 LDFLAGS = -T user_linker.ld
+LLVM_LIBC ?= /opt/llvm-libc/aarch64/userspace/lib/libc.a
 
 # Sources & derived
 LIBC_SRC = \
@@ -15,7 +16,6 @@ LIBC_SRC = \
 	libc/fork.c \
 	libc/read.c \
 	libc/syscall.c \
-	libc/string.c \
 	libc/wait.c \
 	libc/waitpid.c \
 	libc/write.c
@@ -51,8 +51,8 @@ $(OBJ): ../config.mk
 %.bin: %.elf
 	$(OBJCOPY) -O binary $< $@
 
-%.elf: %.o $(ENTRY_OBJ) $(LIBC_OBJ)
-	$(LD) $(LDFLAGS) -o $@ $(ENTRY_OBJ) $< $(LIBC_OBJ)
+%.elf: %.o $(ENTRY_OBJ) $(LIBC_OBJ) $(LLVM_LIBC)
+	$(LD) $(LDFLAGS) -o $@ $(ENTRY_OBJ) $< $(LIBC_OBJ) $(LLVM_LIBC)
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
