@@ -48,8 +48,8 @@ RUN cmake -S src -B out -G Ninja \
   && cmake --install out \
   && doxygen --version | grep --quiet "^${DOXYGEN_VERSION}"
 
-# LLVM libc targets bare-metal AArch64. Extract only the trees used by runtimes.
-FROM builder AS llvm-libc-builder
+# Use one verified LLVM release for both libc and libc++.
+FROM builder AS llvm-sources
 
 ARG LLVM_VERSION=21.1.8
 ARG LLVM_SOURCE_SHA256=4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142
@@ -61,11 +61,45 @@ RUN curl --fail --location --retry 3 --output llvm.tar.xz \
   && tar --extract --file llvm.tar.xz --directory src --strip-components=1 \
     "llvm-project-${LLVM_VERSION}.src/cmake" \
     "llvm-project-${LLVM_VERSION}.src/libc" \
+    "llvm-project-${LLVM_VERSION}.src/libcxx" \
+    "llvm-project-${LLVM_VERSION}.src/libcxxabi" \
     "llvm-project-${LLVM_VERSION}.src/llvm/cmake" \
     "llvm-project-${LLVM_VERSION}.src/llvm/include" \
     "llvm-project-${LLVM_VERSION}.src/runtimes" \
     "llvm-project-${LLVM_VERSION}.src/third-party" \
   && rm llvm.tar.xz
+
+# Generate target headers only. No C++ runtime or ABI library is linked.
+FROM llvm-sources AS libcxx-headers
+
+RUN cmake -S src/runtimes -B out -G "Unix Makefiles" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_C_COMPILER=clang \
+    -DCMAKE_CXX_COMPILER=clang++ \
+    -DCMAKE_SYSTEM_NAME=Generic \
+    -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
+    -DCMAKE_C_COMPILER_TARGET=aarch64-none-elf \
+    -DCMAKE_CXX_COMPILER_TARGET=aarch64-none-elf \
+    -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+    -DLLVM_ENABLE_RUNTIMES=libcxx \
+    -DLLVM_INCLUDE_TESTS=OFF \
+    -DLIBCXX_CXX_ABI=none \
+    -DLIBCXX_ENABLE_SHARED=OFF \
+    -DLIBCXX_ENABLE_THREADS=OFF \
+    -DLIBCXX_ENABLE_EXCEPTIONS=OFF \
+    -DLIBCXX_ENABLE_RTTI=OFF \
+    -DLIBCXX_ENABLE_LOCALIZATION=OFF \
+    -DLIBCXX_ENABLE_FILESYSTEM=OFF \
+    -DLIBCXX_ENABLE_RANDOM_DEVICE=OFF \
+    -DLIBCXX_ENABLE_WIDE_CHARACTERS=OFF \
+    -DLIBCXX_ENABLE_MONOTONIC_CLOCK=OFF \
+    -DLIBCXX_ENABLE_TIME_ZONE_DATABASE=OFF \
+    -DLIBCXX_ENABLE_UNICODE=OFF \
+    -DLIBCXX_HAS_TERMINAL_AVAILABLE=OFF \
+    -DCMAKE_INSTALL_PREFIX=/opt/libcxx \
+  && cmake --build out --parallel "${BUILD_JOBS}" --target install-cxx-headers
+
+FROM llvm-sources AS llvm-libc-builder
 
 RUN cmake -S src/runtimes -B out -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
@@ -118,6 +152,7 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=doxygen-builder /usr/local/bin/doxygen /usr/local/bin/doxygen
+COPY --from=libcxx-headers /opt/libcxx/include/c++/v1/ /opt/llvm-libc/aarch64/include/c++/v1/
 COPY --from=userspace-libc /build/out/libc/lib/libc.a /opt/llvm-libc/aarch64/userspace/lib/
 COPY --from=userspace-libc /usr/local/include/ /opt/llvm-libc/aarch64/userspace/include/
 COPY --from=kernel-libc /build/out/libc/lib/libc.a /opt/llvm-libc/aarch64/kernel/lib/
