@@ -1,5 +1,6 @@
+#include <string.h>
+
 #include "libc/libc.h"
-#include "libc/string.h"
 
 int main(void) {
   write(1,

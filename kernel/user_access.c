@@ -3,9 +3,9 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "kernel/scheduler/scheduler.h"
-#include "kernel/string.h"
 #include "kernel/user_thread.h"
 #include "mm/kmap.h"
 #include "mm/pgtable.h"

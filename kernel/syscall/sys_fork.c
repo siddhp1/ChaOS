@@ -1,12 +1,12 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "kernel/fp_context.h"
 #include "kernel/irq_frame.h"
 #include "kernel/pid.h"
 #include "kernel/printk.h"
 #include "kernel/scheduler/scheduler.h"
-#include "kernel/string.h"
 #include "kernel/task.h"
 #include "mm/heap.h"
 #include "mm/kmap.h"

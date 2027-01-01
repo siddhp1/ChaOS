@@ -1,0 +1,8 @@
+include("${LIBC_SOURCE_DIR}/config/baremetal/aarch64/headers.txt")
+
+# The kernel has no floating-point environment or math library.
+list(REMOVE_ITEM TARGET_PUBLIC_HEADERS
+    libc.include.complex
+    libc.include.fenv
+    libc.include.math
+)

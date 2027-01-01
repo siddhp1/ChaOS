@@ -1,0 +1,13 @@
+include("${LIBC_SOURCE_DIR}/config/baremetal/aarch64/entrypoints.txt")
+
+# Exclude FP return types from both the kernel archive and generated headers.
+list(APPEND TARGET_LLVMLIBC_REMOVED_ENTRYPOINTS
+    libc.src.stdlib.atof
+    libc.src.stdlib.strtod
+    libc.src.stdlib.strtod_l
+    libc.src.stdlib.strtof
+    libc.src.stdlib.strtof_l
+    libc.src.stdlib.strtold
+    libc.src.stdlib.strtold_l
+    libc.src.time.difftime
+)

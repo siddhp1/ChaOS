@@ -2,9 +2,9 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "irq_controller.h"
-#include "kernel/string.h"
 #include "timer.h"
 
 #define MAX_IRQ 128

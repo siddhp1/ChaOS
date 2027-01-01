@@ -2,11 +2,11 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 
 #include "kernel/align.h"
 #include "kernel/panic.h"
 #include "kernel/printk.h"
-#include "kernel/string.h"
 #include "kernel/user_thread.h"
 
 #define INIT_FILE_PATH "bin/init"

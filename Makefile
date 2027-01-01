@@ -5,9 +5,11 @@ PLATFORM ?= qemu_virt
 
 # Flags
 LDFLAGS = -T arch/arm64/platform/$(PLATFORM)/kernel_linker.ld
+KERNEL_LLVM_LIBC ?= $(LLVM_LIBC_ROOT)/kernel/lib/libc.a
 
 CFLAGS = $(COMMON_CFLAGS)
 CFLAGS += -mgeneral-regs-only
+CFLAGS += -idirafter $(LLVM_LIBC_ROOT)/kernel/include
 
 CFLAGS += -Iinclude
 CFLAGS += -Iarch/arm64/include
@@ -37,7 +39,6 @@ SRC = \
 	kernel/scheduler/reaper.c \
 	kernel/scheduler/scheduler.c \
 	kernel/scheduler/sleep.c \
-	kernel/string.c \
 	kernel/syscall/syscall.c \
 	kernel/syscall/sys_execve.c \
 	kernel/syscall/sys_exit.c \
@@ -110,7 +111,7 @@ $(INITRAMFS_OBJ): $(INITRAMFS_IMG)
 # Build rules
 $(OBJ): config.mk
 
-kernel.elf: $(OBJ) $(INITRAMFS_OBJ)
+kernel.elf: $(OBJ) $(INITRAMFS_OBJ) $(KERNEL_LLVM_LIBC)
 	$(LD) $(LDFLAGS) -o $@ $^
 
 %.o: %.c

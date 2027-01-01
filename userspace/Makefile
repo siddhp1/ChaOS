@@ -3,10 +3,12 @@ include ../config.mk
 
 # Flags
 CFLAGS = $(COMMON_CFLAGS)
+CFLAGS += -idirafter $(LLVM_LIBC_ROOT)/userspace/include
 
 CFLAGS += -I.
 
 LDFLAGS = -T user_linker.ld
+LLVM_LIBC ?= $(LLVM_LIBC_ROOT)/userspace/lib/libc.a
 
 # Sources & derived
 LIBC_SRC = \
@@ -15,7 +17,6 @@ LIBC_SRC = \
 	libc/fork.c \
 	libc/read.c \
 	libc/syscall.c \
-	libc/string.c \
 	libc/wait.c \
 	libc/waitpid.c \
 	libc/write.c
@@ -51,8 +52,8 @@ $(OBJ): ../config.mk
 %.bin: %.elf
 	$(OBJCOPY) -O binary $< $@
 
-%.elf: %.o $(ENTRY_OBJ) $(LIBC_OBJ)
-	$(LD) $(LDFLAGS) -o $@ $(ENTRY_OBJ) $< $(LIBC_OBJ)
+%.elf: %.o $(ENTRY_OBJ) $(LIBC_OBJ) $(LLVM_LIBC)
+	$(LD) $(LDFLAGS) -o $@ $(ENTRY_OBJ) $< $(LIBC_OBJ) $(LLVM_LIBC)
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
