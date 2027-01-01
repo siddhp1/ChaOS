@@ -108,6 +108,8 @@ $(INITRAMFS_OBJ): $(INITRAMFS_IMG)
 		$< $@
 
 # Build rules
+$(OBJ): config.mk
+
 kernel.elf: $(OBJ) $(INITRAMFS_OBJ)
 	$(LD) $(LDFLAGS) -o $@ $^
 

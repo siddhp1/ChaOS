@@ -1,4 +1,4 @@
-FROM debian:trixie-slim AS doxygen-builder
+FROM ubuntu:26.04 AS doxygen-builder
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -25,14 +25,14 @@ RUN curl --fail --location --retry 3 "https://github.com/doxygen/doxygen/release
   && rm -rf /tmp/doxygen.tar.gz "/tmp/doxygen-${DOXYGEN_VERSION}" /tmp/doxygen-build \
   && doxygen --version | grep --quiet "^${DOXYGEN_VERSION}"
 
-FROM debian:trixie-slim AS chaos
+FROM ubuntu:26.04 AS chaos
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-  gcc-aarch64-linux-gnu \
-  binutils-aarch64-linux-gnu \
-  build-essential \
+  clang \
+  llvm \
+  lld \
   make \
   cpio \
   clang-format \

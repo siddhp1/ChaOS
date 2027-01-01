@@ -46,6 +46,8 @@ ELFS     = $(patsubst %,%.elf,$(PROGRAMS))
 all: $(BINS)
 
 # Build rules
+$(OBJ): ../config.mk
+
 %.bin: %.elf
 	$(OBJCOPY) -O binary $< $@
 
