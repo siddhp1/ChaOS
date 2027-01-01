@@ -3,11 +3,12 @@ include ../config.mk
 
 # Flags
 CFLAGS = $(COMMON_CFLAGS)
+CFLAGS += -idirafter $(LLVM_LIBC_ROOT)/userspace/include
 
 CFLAGS += -I.
 
 LDFLAGS = -T user_linker.ld
-LLVM_LIBC ?= /opt/llvm-libc/aarch64/userspace/lib/libc.a
+LLVM_LIBC ?= $(LLVM_LIBC_ROOT)/userspace/lib/libc.a
 
 # Sources & derived
 LIBC_SRC = \

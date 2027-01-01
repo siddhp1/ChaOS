@@ -2,8 +2,8 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
-#include "kernel/string.h"
 #include "mm/kmap.h"
 #include "mm/page.h"
 #include "mm/pgtable.h"

@@ -1,6 +1,7 @@
 #include "kernel/task.h"
 
 #include <stddef.h>
+#include <string.h>
 
 #include "kernel/initramfs.h"
 #include "kernel/irq.h"
@@ -8,7 +9,6 @@
 #include "kernel/printk.h"
 #include "kernel/scheduler/scheduler.h"
 #include "kernel/scheduler/wait.h"
-#include "kernel/string.h"
 #include "mm/heap.h"
 #include "mm/kmap.h"
 #include "mm/page.h"

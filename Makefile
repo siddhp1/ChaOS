@@ -5,10 +5,11 @@ PLATFORM ?= qemu_virt
 
 # Flags
 LDFLAGS = -T arch/arm64/platform/$(PLATFORM)/kernel_linker.ld
-KERNEL_LLVM_LIBC ?= /opt/llvm-libc/aarch64/kernel/lib/libc.a
+KERNEL_LLVM_LIBC ?= $(LLVM_LIBC_ROOT)/kernel/lib/libc.a
 
 CFLAGS = $(COMMON_CFLAGS)
 CFLAGS += -mgeneral-regs-only
+CFLAGS += -idirafter $(LLVM_LIBC_ROOT)/kernel/include
 
 CFLAGS += -Iinclude
 CFLAGS += -Iarch/arm64/include

@@ -79,23 +79,23 @@ RUN cmake -S src/runtimes -B out -G Ninja \
 # Userspace uses the default bare-metal configuration.
 FROM llvm-libc-builder AS userspace-libc
 
-RUN cmake --build out --parallel "${BUILD_JOBS}" --target libc
+RUN cmake --build out --parallel "${BUILD_JOBS}" --target libc install-libc-headers
 
 # Use scalar memory operations in the kernel to preserve userspace FP and SIMD registers.
 FROM llvm-libc-builder AS kernel-libc
 
-COPY third_party/llvm-libc/entrypoints.txt kernel-config/
+COPY third_party/llvm-libc/entrypoints.txt third_party/llvm-libc/headers.txt kernel-config/
 COPY third_party/llvm-libc/patches/aarch64-no-neon.patch kernel-config/
 
 RUN patch --directory=src --strip=1 --fuzz=0 < kernel-config/aarch64-no-neon.patch \
-  && cp src/libc/config/baremetal/config.json src/libc/config/baremetal/aarch64/headers.txt kernel-config/
+  && cp src/libc/config/baremetal/config.json kernel-config/
 
 # Reuse the common CMake cache and override only the kernel settings.
 RUN cmake -S src/runtimes -B out \
     -DLIBC_CONFIG_PATH=/build/kernel-config \
     -DLIBC_CONF_SCANF_DISABLE_FLOAT=ON \
     -DLIBC_COMPILE_OPTIONS_DEFAULT=-mgeneral-regs-only \
-  && cmake --build out --parallel "${BUILD_JOBS}" --target libc
+  && cmake --build out --parallel "${BUILD_JOBS}" --target libc install-libc-headers
 
 # Keep build-only dependencies and source trees out of the development image.
 FROM base AS chaos
@@ -119,7 +119,9 @@ RUN apt-get update \
 
 COPY --from=doxygen-builder /usr/local/bin/doxygen /usr/local/bin/doxygen
 COPY --from=userspace-libc /build/out/libc/lib/libc.a /opt/llvm-libc/aarch64/userspace/lib/
+COPY --from=userspace-libc /usr/local/include/ /opt/llvm-libc/aarch64/userspace/include/
 COPY --from=kernel-libc /build/out/libc/lib/libc.a /opt/llvm-libc/aarch64/kernel/lib/
+COPY --from=kernel-libc /usr/local/include/ /opt/llvm-libc/aarch64/kernel/include/
 
 WORKDIR /workspace
 

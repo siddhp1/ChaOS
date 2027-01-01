@@ -3,13 +3,13 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "kernel/fp_context.h"
 #include "kernel/irq.h"
 #include "kernel/kthread.h"
 #include "kernel/scheduler/reaper.h"
 #include "kernel/scheduler/sleep.h"
-#include "kernel/string.h"
 #include "kernel/task.h"
 #include "mm/mmu.h"
 #include "mm/pgtable.h"

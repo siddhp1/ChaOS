@@ -2,12 +2,12 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "kernel/kthread.h"
 #include "kernel/panic.h"
 #include "kernel/pid.h"
 #include "kernel/scheduler/scheduler.h"
-#include "kernel/string.h"
 #include "kernel/task.h"
 #include "mm/kmap.h"
 #include "mm/mmu.h"

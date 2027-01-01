@@ -1,10 +1,10 @@
 #include <stdint.h>
+#include <string.h>
 
 #include "kernel/initramfs.h"
 #include "kernel/fp_context.h"
 #include "kernel/irq_frame.h"
 #include "kernel/scheduler/scheduler.h"
-#include "kernel/string.h"
 #include "kernel/task.h"
 #include "kernel/user_access.h"
 #include "kernel/user_thread.h"

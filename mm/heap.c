@@ -1,6 +1,7 @@
 #include "mm/heap.h"
 
-#include "kernel/string.h"
+#include <string.h>
+
 #include "mm/slab.h"
 
 void* kmalloc(size_t size) { return slab_alloc(size); }
